@@ -1,0 +1,672 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title></title><meta http-equiv="Content-type" content="text/html;charset=UTF-8"><meta name="viewport" content="width=1000"><meta name="generator" content="EverWeb 4.4.3 (3228)"><meta name="buildDate" content="Thursday, 9 April 2026"><meta property="og:url" content="https://i2jp.orzechowski.it/lab4.html"><link rel="stylesheet" href="ew_css/textstyles.css?3858569214"><link rel="stylesheet" href="ew_css/responsive.css?3858569214"><link rel="stylesheet" href="ew_css/globaltextstyles.css?3858569214"><style>a img {border:0px;}body {background-color: #000000;margin: 0px auto;}div.container {margin: 0px auto;width: 1000px;height: 20694px;background-color: #000000;}#shape_1_pos{top:0px;left:0px;width:1000px;position:absolute;height:20694px;z-index:1;}</style></head><body><div class="container" style="height:20694px"><div class="content" data-minheight="1000"><div style="position:relative"><div id="shape_1_pos"><div id="shape_1" class="shape_1" style="height: 100%; width: 100%">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lab 4 — Exceptions and Streams</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#161a22; --muted:#778; --text:#eef1f7;
+  --brand:#9ad; --brand-2:#7fd1b9; --code-bg:#0b0e13; --border:#232a36;
+  --ok:#65d38c; --warn:#ffd166; --err:#ff6b6b;
+  --shadow:0 10px 24px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.03) inset;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#ffffff; --panel:#f6f8fb; --muted:#5b6578; --text:#0f1115;
+    --brand:#2f6feb; --brand-2:#0a7b83; --code-bg:#f3f6fb; --border:#e6ebf5;
+    --shadow:0 10px 24px rgba(10,20,30,.08), 0 1px 0 rgba(10,20,30,.03) inset;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,"Noto Sans","Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji"
+}
+h1,h2,h3{line-height:1.2; margin:0 0 .5rem}
+h1{font-size:clamp(1.6rem,1.2rem + 2vw,2.4rem)}
+h2{font-size:clamp(1.2rem,1rem + 1.2vw,1.6rem)}
+h3{font-size:1.05rem; letter-spacing:.02em; color:var(--muted)}
+a{color:var(--brand); text-decoration:none}
+a:hover{text-decoration:underline}
+
+.wrap{max-width:1100px; margin:0 auto; padding:24px}
+header{
+  position:sticky; top:0; backdrop-filter:saturate(120%) blur(6px);
+  background:color-mix(in oklab, var(--bg), transparent 15%);
+  border-bottom:1px solid var(--border); z-index:10
+}
+.header-inner{display:flex; gap:16px; align-items:center; padding:12px 24px; flex-wrap:wrap}
+.brand{font-weight:700; letter-spacing:.02em}
+.tag{padding:.2rem .5rem; border:1px solid var(--border); border-radius:999px; color:var(--muted)}
+
+.lab-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+.lab-meta .pill{
+  font-size:.85rem; color:var(--muted); border:1px solid var(--border);
+  padding:.25rem .55rem; border-radius:999px
+}
+
+.grid{display:grid; grid-template-columns:280px 1fr; gap:24px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+nav.toc{position:sticky; top:64px}
+.toc-card{
+  background:var(--panel); border:1px solid var(--border); border-radius:16px;
+  padding:16px; box-shadow:var(--shadow)
+}
+.toc-card h3{margin-bottom:8px}
+.toc-card ol{list-style:none; padding:0; margin:0}
+.toc-card li{padding:6px 0; border-bottom:1px dashed var(--border)}
+.toc-card li:last-child{border-bottom:0}
+.toc-card a{display:block; padding:6px 8px; border-radius:8px}
+.toc-card a:hover{background:color-mix(in oklab, var(--panel), var(--brand) 8%)}
+
+.task{
+  background:var(--panel); border:1px solid var(--border); border-radius:18px;
+  padding:18px; margin:0 0 18px; box-shadow:var(--shadow)
+}
+.task .t-head{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; margin-bottom:10px
+}
+.task .t-badge{
+  font-weight:700; letter-spacing:.08em; color:var(--brand);
+  border:1px solid var(--border); padding:.35rem .6rem; border-radius:10px
+}
+.task .t-meta{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
+.task .t-meta .kv{
+  background:color-mix(in oklab, var(--panel), var(--brand) 6%);
+  border:1px solid var(--border); padding:.25rem .5rem; border-radius:8px
+}
+
+.note{
+  border-left:4px solid var(--brand-2);
+  background:color-mix(in oklab, var(--panel), var(--brand-2) 7%);
+  padding:.75rem .9rem; border-radius:12px; margin:10px 0
+}
+.ok{
+  border-left-color:var(--ok);
+  background:color-mix(in oklab, var(--panel), var(--ok) 12%)
+}
+
+pre{
+  margin:12px 0; padding:12px; overflow:auto; border-radius:12px;
+  background:var(--code-bg); border:1px solid var(--border)
+}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  font-size:.95rem; white-space:pre
+}
+.codebar{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; font-size:.85rem; color:var(--muted); margin-top:8px
+}
+.btn{
+  appearance:none; border:1px solid var(--border);
+  background:linear-gradient(180deg, color-mix(in oklab, var(--panel), white 6%), var(--panel));
+  color:var(--text); padding:.35rem .65rem; border-radius:8px; cursor:pointer
+}
+.btn:hover{border-color:color-mix(in oklab, var(--brand), black 20%)}
+
+details{
+  border:1px solid var(--border); border-radius:12px;
+  background:color-mix(in oklab, var(--panel), white 3%);
+  padding:10px 12px; margin-top:12px
+}
+details summary{cursor:pointer; color:var(--brand); font-weight:600}
+
+footer{color:var(--muted); padding:24px 0; border-top:1px solid var(--border)}
+
+@media print{
+  header, nav.toc, .btn, details{display:none}
+  .wrap{max-width:100%; padding:0}
+  body{background:#fff; color:#000}
+  .task{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">Introduction to Java Programming</div>
+    <span class="tag">LAB 4</span>
+    <div class="lab-meta">
+      <span class="pill">Duration: ~90 min</span>
+      <span class="pill">Level: beginner</span>
+      <span class="pill">Topic: Streams</span>
+    </div>
+    <div style="margin-left:auto; display:flex; gap:8px">
+      <a class="btn" href="#top">↑ Back to top</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <h1>Lab 4 — Exceptions and Streams</h1>
+  <p class="note ok">
+    Goal: learn how to handle exceptions
+    (<code>try</code>, <code>catch</code>, <code>finally</code>, <code>throw</code>, <code>throws</code>)
+    and process text files with Java I/O Streams.
+  </p>
+
+  <div class="grid">
+    <nav class="toc">
+      <div class="toc-card">
+        <h3>Table of contents</h3>
+        <ol>
+          <li><a href="#task-1">TASK 1 — Safe Division</a></li>
+          <li><a href="#task-2">TASK 2 — File Reader</a></li>
+          <li><a href="#task-3">TASK 3 — Word Counter</a></li>
+          <li><a href="#task-4">TASK 4 — Number File Generator</a></li>
+          <li><a href="#task-5">TASK 5 — Copy File</a></li>
+          <li><a href="#task-6">TASK 6 — Grades Statistics (Streams)</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <section>
+
+      <!-- TASK 1 -->
+      <article class="task" id="task-1">
+        <div class="t-head">
+          <h2><span class="t-badge">TASK 1</span> Safe Division</h2>
+        </div>
+        <div class="t-meta">
+          <span class="kv"><strong>Class Name:</strong> SafeDivision</span>
+        </div>
+        <p>
+          Write a program that takes two numbers (arguments) and prints their quotient.
+          Handle division by zero with <code>try-catch</code>.
+        </p>
+
+        <pre><code>> java SafeDivision 10 0
+Cannot divide by zero!</code></pre>
+
+        <details>
+          <summary>Hint / Proposed solution</summary>
+
+          <div class="note">
+            <strong>Important:</strong><br>
+            For <code>int</code> division, Java throws <code>ArithmeticException</code> when dividing by zero.<br>
+            For <code>double</code>, Java does <strong>not</strong> throw an exception:
+            <ul>
+              <li><code>5.0 / 0.0</code> → <strong>Infinity</strong></li>
+              <li><code>-5.0 / 0.0</code> → <strong>-Infinity</strong></li>
+              <li><code>0.0 / 0.0</code> → <strong>NaN</strong> (Not a Number)</li>
+            </ul>
+          </div>
+
+          <h3>Version 1 — using <code>int</code> (with exception)</h3>
+          <div class="codebar">
+            <span>Proposed solution (int)</span>
+            <button class="btn js-copy-code">Copy code</button>
+          </div>
+          <pre><code>public class SafeDivision {
+  public static void main(String[] args) {
+    try {
+      int a = Integer.parseInt(args[0]);
+      int b = Integer.parseInt(args[1]);
+      int result = a / b;
+      System.out.println("Result = " + result);
+    } catch (ArithmeticException e) {
+      System.out.println("Cannot divide by zero!");
+    } catch (ArrayIndexOutOfBoundsException e) {
+      System.out.println("Usage: java SafeDivision a b");
+    } catch (NumberFormatException e) {
+      System.out.println("Arguments must be integers.");
+    }
+  }
+}</code></pre>
+
+          <h3>Version 2 — using <code>double</code> (manual check)</h3>
+          <div class="codebar">
+            <span>Proposed solution (double)</span>
+            <button class="btn js-copy-code">Copy code</button>
+          </div>
+          <pre><code>public class SafeDivision {
+  public static void main(String[] args) {
+    try {
+      double a = Double.parseDouble(args[0]);
+      double b = Double.parseDouble(args[1]);
+      double result = a / b;
+
+      // For double:
+      // 5.0 / 0.0  -> Infinity
+      // -5.0 / 0.0 -> -Infinity
+      // 0.0 / 0.0  -> NaN
+      if (Double.isInfinite(result) || Double.isNaN(result)) {
+        System.out.println("Invalid division!");
+      } else {
+        System.out.println("Result = " + result);
+      }
+
+    } catch (ArrayIndexOutOfBoundsException e) {
+      System.out.println("Usage: java SafeDivision a b");
+    } catch (NumberFormatException e) {
+      System.out.println("Arguments must be numbers.");
+    }
+  }
+}</code></pre>
+
+        </details>
+      </article>
+
+      <!-- TASK 2 -->
+      <article class="task" id="task-2">
+        <div class="t-head">
+          <h2><span class="t-badge">TASK 2</span> File Reader</h2>
+        </div>
+        <div class="t-meta">
+          <span class="kv"><strong>Class Name:</strong> FileReaderExample</span>
+        </div>
+        <p>Read a text file (path from argument) and count how many lines it has. Handle file-not-found and I/O errors.</p>
+
+        <pre><code>> java FileReaderExample notes.txt
+Lines: 12</code></pre>
+
+        <details>
+          <summary>Hint / Proposed solution</summary>
+          <div class="codebar"><span>Proposed solution</span><button class="btn js-copy-code">Copy code</button></div>
+          <pre><code>import java.io.*;
+public class FileReaderExample {
+  public static void main(String[] args) {
+    if (args.length == 0) {
+      System.out.println("Usage: java FileReaderExample filename");
+      return;
+    }
+    int lines = 0;
+    try (BufferedReader br = new BufferedReader(new FileReader(args[0]))) {
+      while (br.readLine() != null) lines++;
+      System.out.println("Lines: " + lines);
+    } catch (FileNotFoundException e) {
+      System.out.println("File not found: " + args[0]);
+    } catch (IOException e) {
+      System.out.println("Error reading file.");
+    }
+  }
+}</code></pre>
+        </details>
+      </article>
+
+      <!-- TASK 3 -->
+      <article class="task" id="task-3">
+        <div class="t-head">
+          <h2><span class="t-badge">TASK 3</span> Word Counter</h2>
+        </div>
+        <div class="t-meta">
+          <span class="kv"><strong>Class Name:</strong> WordCounter</span>
+        </div>
+        <p>Count words and characters in a text file. Print total words and total characters. Use <code>try-with-resources</code>.</p>
+
+        <pre><code>> java WordCounter poem.txt
+Words: 128
+Characters: 782</code></pre>
+
+        <details>
+          <summary>Hint / Proposed solution</summary>
+          <div class="codebar"><span>Proposed solution</span><button class="btn js-copy-code">Copy code</button></div>
+          <pre><code>import java.io.*;
+public class WordCounter {
+  public static void main(String[] args) {
+    if (args.length == 0) {
+      System.out.println("Usage: java WordCounter filename");
+      return;
+    }
+    int words = 0, chars = 0;
+    try (BufferedReader br = new BufferedReader(new FileReader(args[0]))) {
+      String line;
+      while ((line = br.readLine()) != null) {
+        chars += line.length();
+
+        // trim() removes leading and trailing whitespace
+        line = line.trim();
+
+        // ignore empty lines
+        if (!line.isEmpty()) words += line.split("\\s+").length;
+
+        // Alternative (more compact, but less readable for beginners):
+        // if (!(line = line.trim()).isEmpty()) words += line.split("\\s+").length;
+      }
+      System.out.println("Words: " + words);
+      System.out.println("Characters: " + chars);
+    } catch (IOException e) {
+      System.out.println("Error reading file: " + e.getMessage());
+    }
+  }
+}</code></pre>
+        </details>
+      </article>
+
+      <!-- TASK 4 -->
+      <article class="task" id="task-4">
+        <div class="t-head">
+          <h2><span class="t-badge">TASK 4</span> Number File Generator</h2>
+        </div>
+        <div class="t-meta">
+          <span class="kv"><strong>Class Name:</strong> NumberFile</span>
+        </div>
+        <p>Generate a file containing numbers 1–N (from argument) and then read and print their sum. Use <code>PrintWriter</code> and <code>BufferedReader</code>.</p>
+
+        <pre><code>> java NumberFile 5
+File numbers.txt created.
+Sum = 15</code></pre>
+
+        <details>
+          <summary>Hint / Proposed solution</summary>
+          <div class="codebar"><span>Proposed solution</span><button class="btn js-copy-code">Copy code</button></div>
+          <pre><code>import java.io.*;
+public class NumberFile {
+  public static void main(String[] args) {
+    if (args.length == 0) {
+      System.out.println("Usage: java NumberFile N");
+      return;
+    }
+    int n = Integer.parseInt(args[0]);
+    try (PrintWriter out = new PrintWriter("numbers.txt")) {
+      for (int i = 1; i <= n; i++) out.println(i);
+    } catch (IOException e) {
+      System.out.println("Error writing file: " + e.getMessage());
+      return;
+    }
+    int sum = 0;
+    try (BufferedReader br = new BufferedReader(new FileReader("numbers.txt"))) {
+      String line;
+      while ((line = br.readLine()) != null) sum += Integer.parseInt(line);
+
+      System.out.println("File numbers.txt created.");
+      System.out.println("Sum = " + sum);
+    } catch (IOException e) {
+      System.out.println("Error reading file.");
+    }
+  }
+}</code></pre>
+        </details>
+      </article>
+
+      <!-- TASK 5 -->
+      <article class="task" id="task-5">
+        <div class="t-head">
+          <h2><span class="t-badge">TASK 5</span> Copy File (local or from URL)</h2>
+        </div>
+        <div class="t-meta">
+          <span class="kv"><strong>Class Name:</strong> CopyFile</span>
+        </div>
+
+        <p>Write a program that copies a file from a source to a destination.</p>
+        <p>The source can be either:</p>
+        <ul>
+          <li>a local file (e.g. <code>source.txt</code>)</li>
+          <li>or an online file via <code>http://</code> or <code>https://</code> URL</li>
+        </ul>
+        <p>Save the copied content to the target file using <code>InputStream</code> and <code>OutputStream</code>.</p>
+
+        <div class="codebar"><span>Example (local file)</span></div>
+        <pre><code>> java CopyFile notes.txt copy.txt
+File copied successfully.</code></pre>
+
+        <div class="codebar"><span>Example (from URL)</span></div>
+        <pre><code>> java CopyFile https://example.com/index.html page.html
+Downloaded and saved to page.html</code></pre>
+
+
+<details>
+  <summary>Hint</summary>
+
+  <div class="note">
+    <strong>Goal:</strong><br>
+    Copy data from a source (file or URL) to a destination file.
+  </div>
+
+  <div class="note">
+    <strong>How to structure the program:</strong>
+
+    <ol>
+      <li>
+        <strong>Check arguments</strong><br>
+        The program should receive exactly 2 arguments:
+        <ul>
+          <li><code>args[0]</code> → source</li>
+          <li><code>args[1]</code> → destination</li>
+        </ul>
+      </li>
+
+      <li>
+        <strong>Prepare input stream</strong><br>
+        Decide what the source is:
+        <ul>
+          <li>local file → <code>FileInputStream</code></li>
+          <li>URL → <code>new URL(...).openStream()</code></li>
+        </ul>
+
+        Basic version:
+        <pre><code>args[0].startsWith("http")</code></pre>
+      </li>
+
+      <li>
+        <strong>Open output stream</strong><br>
+        Destination is always a local file:
+        <pre><code>new FileOutputStream(args[1])</code></pre>
+      </li>
+
+      <li>
+        <strong>Copy using a buffer</strong><br>
+
+        Imagine a large file (e.g. 100 MB).<br>
+        You <strong>do not</strong> want to load it all at once.<br><br>
+
+        👉 So you:
+        <ul>
+          <li>read a small chunk</li>
+          <li>write it</li>
+          <li>repeat until the end</li>
+        </ul>
+
+        This chunk is called a <strong>buffer</strong>:
+        <pre><code>byte[] buffer = new byte[1024];</code></pre>
+
+        <strong>This is the core of the whole task:</strong>
+
+        <pre><code>byte[] buffer = new byte[1024];
+int bytesRead;
+
+while ((bytesRead = in.read(buffer)) != -1) {
+  out.write(buffer, 0, bytesRead);
+}</code></pre>
+
+        <ul>
+          <li><code>read()</code> → fills the buffer</li>
+          <li><code>bytesRead</code> → how much was actually read</li>
+          <li><code>write(...)</code> → write only that part</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+
+  <div class="note">
+    <strong>Important:</strong><br>
+    Use <code>try-with-resources</code> to safely close streams.
+    <pre><code>try (InputStream in = ...;
+     OutputStream out = ...) {
+  // copy here
+}</code></pre>
+  </div>
+
+  <div class="note ok">
+    Tip: The entire file can be copied using a single loop.
+  </div>
+
+  <div class="note">
+    <strong>Extended version (optional):</strong><br>
+    Instead of checking <code>startsWith("http")</code>:
+    <ul>
+      <li>try opening as URL</li>
+      <li>if it fails → open as file</li>
+    </ul>
+  </div>
+
+</details>
+
+
+      </article>
+
+      <!-- TASK 6 -->
+      <article class="task" id="task-6">
+        <div class="t-head">
+          <h2><span class="t-badge">TASK 6</span> Grades Statistics (Streams)</h2>
+        </div>
+        <div class="t-meta">
+          <span class="kv"><strong>Class Name:</strong> GradesStats</span>
+        </div>
+        <p>Read a CSV file (<code>grades.csv</code>) containing names and grades. Use Java Streams to compute average, min, max, and count.</p>
+
+        <div class="note">
+          <strong>Step 1:</strong> Create a text file named <code>grades.csv</code> in the same folder as your program.<br>
+          <strong>Step 2:</strong> Copy the following sample content into it (you can modify or add more lines).
+        </div>
+
+        <details>
+          <summary>Show example file <code>grades.csv</code></summary>
+          <div class="codebar">
+            <span>Example content of <code>grades.csv</code></span>
+            <button class="btn js-copy-code">Copy code</button>
+          </div>
+          <pre><code>Name,Grade
+Anna Kowalska,4.5
+Piotr Nowak,3.0
+Maria Zielińska,5.0
+Kamil Wiśniewski,4.0
+Julia Mazur,2.0
+Tomasz Orzechowski,4.5
+Paweł Wójcik,3.5
+Zofia Lis,4.0
+Marta Król,3.5
+Łukasz Lewandowski,5.0</code></pre>
+        </details>
+
+        <div class="note">
+          <strong>Step 3:</strong> Run your program using the file name as argument.<br>
+          The output should display the total number of records, the average grade, and the highest and lowest values.
+        </div>
+
+        <div class="codebar"><span>Example console output</span></div>
+        <pre><code>> java GradesStats grades.csv
+Average: 3.90
+Highest: 5.0
+Lowest: 2.0
+Count: 10</code></pre>
+
+
+<details>
+  <summary>Hint</summary>
+
+  <div class="note">
+    <strong>Goal:</strong><br>
+    Read grades from a CSV file and compute statistics: average, minimum, maximum, and count.
+  </div>
+
+  <div class="note">
+    <strong>How to structure the program:</strong>
+    <ol>
+      <li>open the file using <code>BufferedReader</code></li>
+      <li>skip the first line (header)</li>
+      <li>read each next line</li>
+      <li>split the line using <code>,</code></li>
+      <li>take the grade from the second column</li>
+      <li>convert it to <code>double</code></li>
+    </ol>
+  </div>
+
+  <div class="note">
+    <strong>Basic version:</strong><br>
+    Solve the task without lambdas and without Streams.<br>
+    While reading the file, calculate:
+    <ul>
+      <li><code>sum</code></li>
+      <li><code>count</code></li>
+      <li><code>min</code></li>
+      <li><code>max</code></li>
+    </ul>
+    Then compute:
+    <pre><code>average = sum / count</code></pre>
+  </div>
+
+  <div class="note">
+    <strong>This is the core of the basic version:</strong><br>
+    For each line:
+    <ul>
+      <li>split it</li>
+      <li>read the grade</li>
+      <li>convert it to <code>double</code></li>
+      <li>update sum, count, min, and max</li>
+    </ul>
+  </div>
+
+  <div class="note ok">
+    Tip: Start by making the basic version work first.
+  </div>
+
+  <div class="note">
+    <strong>Advanced version (optional):</strong><br>
+    Store grades in a list and then use Java Streams.
+  </div>
+
+  <div class="note">
+    <strong>Useful Stream methods:</strong>
+    <pre><code>mapToDouble()
+average()
+min()
+max()
+count()</code></pre>
+  </div>
+
+  <div class="note">
+    <strong>What does <code>mapToDouble()</code> do?</strong><br>
+    It converts stream elements into numeric values of type <code>double</code>,
+    so you can calculate statistics such as average, min, and max.
+  </div>
+
+  <div class="note ok">
+    Tip: The advanced version is a good challenge after the basic one is finished.
+  </div>
+
+</details>
+
+      </article>
+    </section>
+  </div>
+
+  <footer>
+    <p>© 2025 Introduction to Java — Tomasz Orzechowski</p>
+  </footer>
+</main>
+
+<script>
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.js-copy-code');
+  if (!b) return;
+
+  const container = b.closest('.codebar')?.nextElementSibling;
+  const code = container?.querySelector('code');
+  if (!code) return;
+
+  const txt = code.textContent;
+
+  navigator.clipboard.writeText(txt)
+    .then(() => {
+      b.textContent = 'Copied!';
+      setTimeout(() => {
+        b.textContent = 'Copy code';
+      }, 1200);
+    })
+    .catch(() => {
+      b.textContent = 'Copy failed';
+      setTimeout(() => {
+        b.textContent = 'Copy code';
+      }, 1200);
+    });
+});
+</script>
+</body>
+</html></div></div></div></div><footer data-top='20694' data-height='0'></footer></div></body></html>
